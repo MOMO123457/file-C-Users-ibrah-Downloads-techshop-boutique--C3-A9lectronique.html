@@ -2,6 +2,15 @@
 
 ## Lancer le site en local
 
+### Windows, méthode la plus simple
+
+Télécharge le projet depuis GitHub, extrais-le, puis double-clique sur `launch-techshop.bat`.
+
+Le fichier installe les dépendances, démarre le serveur et ouvre automatiquement `http://localhost:3000`.
+Pour arrêter TechShop, ferme la fenêtre noire **TechShop Server**.
+
+### Méthode avec terminal
+
 Le site doit être lancé avec son serveur Node.js, pas avec Live Server :
 
 ```sh
