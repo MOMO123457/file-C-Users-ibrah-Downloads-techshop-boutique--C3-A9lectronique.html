@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechShop - Boutique Électronique</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root { --primary:#2563eb; --dark:#0f172a; --bg:#f8fafc; --accent:#f59e0b; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background:var(--bg); color:var(--dark); }
+  a { text-decoration:none; color:inherit; }
+
+  /* Header */
+  header { background:var(--dark); color:#fff; position:sticky; top:0; z-index:100; }
+  .header-inner { max-width:1200px; margin:auto; display:flex; align-items:center; justify-content:space-between; padding:14px 20px; gap:16px; flex-wrap:wrap; }
+  .logo { font-size:1.4rem; font-weight:800; }
+  .logo span { color:var(--accent); }
+  nav { display:flex; gap:20px; flex-wrap:wrap; }
+  nav a:hover { color:var(--accent); }
+  .search { flex:1; min-width:200px; display:flex; }
+  .search input { flex:1; padding:10px 14px; border:none; border-radius:8px 0 0 8px; outline:none; }
+  .search button { padding:10px 16px; border:none; background:var(--primary); color:#fff; border-radius:0 8px 8px 0; cursor:pointer; }
+  .cart-btn { position:relative; background:var(--primary); color:#fff; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; font-size:1rem; }
+  .cart-count { position:absolute; top:-8px; right:-8px; background:var(--accent); color:#000; font-size:0.75rem; font-weight:700; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; }
+
+  /* Hero */
+  .hero { background:linear-gradient(120deg,#0f172a,#1e3a8a); color:#fff; text-align:center; padding:70px 20px; }
+  .hero h1 { font-size:2.6rem; margin-bottom:12px; }
+  .hero p { font-size:1.15rem; color:#cbd5e1; margin-bottom:24px; }
+  .btn { display:inline-block; background:var(--accent); color:#000; padding:12px 28px; border-radius:10px; font-weight:700; border:none; cursor:pointer; font-size:1rem; }
+  .btn:hover { filter:brightness(1.1); }
+
+  /* Filters */
+  .filters { max-width:1200px; margin:30px auto 0; padding:0 20px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .filters button { padding:8px 18px; border:1px solid #cbd5e1; background:#fff; border-radius:20px; cursor:pointer; }
+  .filters button.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+
+  /* Products */
+  .grid { max-width:1200px; margin:24px auto; padding:0 20px; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:24px; }
+  .card { background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.08); display:flex; flex-direction:column; transition:transform .2s; }
+  .card:hover { transform:translateY(-4px); }
+  .card .thumb { height:190px; display:flex; align-items:center; justify-content:center; font-size:4rem; background:#f1f5f9; overflow:hidden; padding:10px; }
+  .card .thumb img { width:100%; height:100%; object-fit:contain; border-radius:8px; }
+  .card .thumb .fallback { font-size:4rem; }
+  .image-credit { padding:0 12px 8px; text-align:center; font-size:0.7rem; color:#64748b; }
+  .image-credit a { text-decoration:underline; }
+  .card .body { padding:16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .card .cat { font-size:0.75rem; color:#64748b; text-transform:uppercase; letter-spacing:1px; }
+  .card h3 { font-size:1.05rem; }
+  .card .desc { font-size:0.85rem; color:#64748b; flex:1; }
+  .price { font-size:1.25rem; font-weight:800; color:var(--primary); }
+  .old-price { text-decoration:line-through; color:#94a3b8; font-size:0.9rem; margin-left:8px; }
+  .stars { color:var(--accent); font-size:0.85rem; }
+  .add { background:var(--dark); color:#fff; border:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:600; }
+  .add:hover { background:var(--primary); }
+
+  /* Cart drawer */
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); display:none; z-index:200; }
+  .overlay.open { display:block; }
+  .cart-drawer { position:fixed; top:0; right:-400px; width:min(400px,100%); height:100%; background:#fff; z-index:201; transition:right .3s; display:flex; flex-direction:column; }
+  .cart-drawer.open { right:0; }
+  .cart-head { background:var(--dark); color:#fff; padding:18px; display:flex; justify-content:space-between; align-items:center; }
+  .cart-head button { background:none; border:none; color:#fff; font-size:1.4rem; cursor:pointer; }
+  .cart-items { flex:1; overflow-y:auto; padding:16px; }
+  .cart-item { display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid #e2e8f0; }
+  .cart-item .em { font-size:2rem; }
+  .cart-item .info { flex:1; }
+  .qty-btn { width:26px; height:26px; border:1px solid #cbd5e1; background:#fff; border-radius:6px; cursor:pointer; font-weight:700; }
+  .cart-empty { text-align:center; color:#64748b; padding:40px 10px; }
+  .cart-foot { padding:18px; border-top:1px solid #e2e8f0; }
+  .cart-foot .total { display:flex; justify-content:space-between; font-size:1.2rem; font-weight:800; margin-bottom:12px; }
+  .payment-status { color:#64748b; font-size:0.85rem; text-align:center; margin-top:10px; }
+
+  /* Features + Footer */
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; max-width:1200px; margin:40px auto; padding:0 20px; }
+  .feature { background:#fff; border-radius:12px; padding:20px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.06); }
+  footer { background:var(--dark); color:#94a3b8; text-align:center; padding:30px 20px; margin-top:40px; }
+
+  /* Toast */
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--dark); color:#fff; padding:12px 24px; border-radius:10px; opacity:0; transition:opacity .3s; z-index:300; pointer-events:none; }
+  .toast.show { opacity:1; }
+
+  @media (max-width:600px){ .hero h1{font-size:1.8rem} nav{display:none} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">⚡ Tech<span>Shop</span></div>
+    <nav>
+      <a href="#produits">Produits</a>
+      <a href="#promos">Promotions</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="search">
+      <input id="searchInput" type="text" placeholder="Rechercher un produit...">
+      <button onclick="render()">🔍</button>
+    </div>
+    <button class="cart-btn" onclick="openCart()">🛒 Panier
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Les meilleurs produits électroniques</h1>
+  <p>Smartphones, ordinateurs, casques et accessoires au meilleur prix. Livraison rapide partout en France.</p>
+  <a class="btn" href="#produits">Voir les produits</a>
+</section>
+
+<div class="filters" id="promos">
+  <button class="active" onclick="filterCat('all',this)">Tout</button>
+  <button onclick="filterCat('Smartphone',this)">Smartphones</button>
+  <button onclick="filterCat('Ordinateur',this)">Ordinateurs</button>
+  <button onclick="filterCat('Audio',this)">Audio</button>
+  <button onclick="filterCat('Accessoire',this)">Accessoires</button>
+</div>
+
+<main class="grid" id="produits"></main>
+
+<section class="features">
+  <div class="feature">🚚<h3>Livraison gratuite</h3><p>Dès 50 € d'achat</p></div>
+  <div class="feature">🔒<h3>Paiement sécurisé</h3><p>PayPal</p></div>
+  <div class="feature">↩️<h3>Retour 30 jours</h3><p>Satisfait ou remboursé</p></div>
+  <div class="feature">📞<h3>Support 7j/7</h3><p>Service client réactif</p></div>
+</section>
+
+<footer id="contact">
+  <p>⚡ TechShop - Votre boutique électronique en ligne</p>
+  <p>Contact : <a href="mailto:mu6132298@gmail.com">mu6132298@gmail.com</a></p>
+  <p>© 2026 TechShop. Tous droits réservés.</p>
+</footer>
+
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <h2>🛒 Votre panier</h2>
+    <button onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="total"><span>Sous-total</span><span id="cartSubtotal">0,00 €</span></div>
+    <div class="total"><span>Livraison</span><span id="shippingCost">0,00 €</span></div>
+    <div class="total"><span>Total TTC</span><span id="cartTotal">0,00 €</span></div>
+    <div id="paypalButtons"></div>
+    <p class="payment-status" id="paymentStatus" role="status" aria-live="polite">Paiement PayPal en préparation.</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const products = [
+  { id:1,  name:"Apple iPhone 17", cat:"Smartphone", price:969.00, old:999.00, stars:5, icon:"📱", desc:"L'iPhone 17 embarque la puce A19, ultra rapide et économique en énergie. Son écran Super Retina XDR de 6,3 pouces offre des couleurs éclatantes, et son double capteur 48 MP capture des photos dignes d'un professionnel. Avec 256 Go de stockage et une autonomie d'une journée complète, c'est le smartphone le plus vendu en France.", img:"https://www.apple.com/v/iphone-17/j/images/meta/iphone-17_overview__cg0rlzmbhl7m_og.png" },
+  { id:2,  name:"Samsung Galaxy S26", cat:"Smartphone", price:919.00, old:null,   stars:5, icon:"📱", desc:"Le Galaxy S26 est le fleuron de Samsung : écran AMOLED 2X de 6,2 pouces à 120 Hz, processeur ultra puissant et fonctions Galaxy AI pour traduire, résumer et retoucher automatiquement. Sa batterie intelligente tient toute la journée et la charge rapide vous rend 50 % en 20 minutes. 5G, 256 Go et étanchéité IP68 inclus.", img:"https://upload.wikimedia.org/wikipedia/commons/8/8a/Samsung_Galaxy_S26_about.jpg", imageCredit:{author:"茅野ふたば",license:"CC BY-SA 4.0",source:"https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S26_about.jpg",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/"} },
+  { id:3,  name:"Google Pixel 10", cat:"Smartphone", price:849.00, old:899.00, stars:4, icon:"📱", desc:"Le Pixel 10 mise tout sur la photo et l'intelligence artificielle grâce à sa puce Tensor G5. Son triple capteur (grand angle, ultra grand angle, téléobjectif) produit des images spectaculaires même de nuit. Vous profitez aussi de 7 ans de mises à jour Android et des outils IA de Google intégrés nativement.", img:"https://storage.googleapis.com/mannequin/auto//cart/2026-07-13_19h12m_ede259ba-0a06-453f-aad1-42d57c22e2f0/cart-%5Bfrankel,ultra-blue%5D.png" },
+  { id:4,  name:"Samsung Galaxy A56 5G", cat:"Smartphone", price:399.00, old:459.00, stars:4, icon:"📱", desc:"Le meilleur rapport qualité-prix de Samsung : un grand écran Super AMOLED de 6,7 pouces fluide à 120 Hz, une batterie de 5000 mAh qui tient deux jours et une caméra principale 50 MP avec mode nuit. Compatible 5G et garanti 6 ans de mises à jour, il est parfait au quotidien sans se ruiner.", img:"https://www.mobiledokan.com/media/samsung-galaxy-a56-olive-official-image_1.webp" },
+  { id:5,  name:"MacBook Air 13 M4", cat:"Ordinateur", price:1129.00, old:null, stars:5, icon:"💻", desc:"Fin, léger (1,24 kg) et silencieux, le MacBook Air M4 est l'ordinateur portable le plus populaire en France. Sa puce Apple M4 gère facilement le montage vidéo, le multitâche et même le jeu, avec 18 heures d'autonomie. Écran Liquid Retina de 13,6 pouces, 16 Go de mémoire et SSD de 256 Go évolutif.", img:"https://www.apple.com/newsroom/images/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/tile/Apple-MacBook-Air-hero-250305-lp.jpg.landing-big_2x.jpg" },
+  { id:6,  name:"PC Portable Gamer Lenovo LOQ 15", cat:"Ordinateur", price:999.00, old:1149.00, stars:4, icon:"💻", desc:"Conçu pour les joueurs : carte graphique NVIDIA RTX 4060, processeur Ryzen 7 et écran Full HD 144 Hz pour des jeux fluides et réactifs. Le clavier rétroéclairé, le refroidissement efficace et les 16 Go de RAM en font aussi une excellente machine pour la création et les études. SSD de 512 Go fourni.", img:"https://cdn.comparez-malin.fr/img/lenovo/2025/40591/lenovo-loq-15-storm-grey-white-1.jpg" },
+  { id:7,  name:"AirPods Pro 3", cat:"Audio", price:249.00, old:279.00, stars:5, icon:"🎧", desc:"Les AirPods Pro 3 offrent la meilleure réduction de bruit d'Apple, un mode Transparency naturel et un audio spatialisé avec suivi de la tête. Le boîtier USB-C offre jusqu'à 30 heures d'écoute, et la nouvelle fonction de test auditif adapte le son à vos oreilles. Résistants à la sueur et à l'eau (IP57).", img:"https://www.apple.com/newsroom/images/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/tile/Apple-AirPods-Pro-3-hero-250909-lp.jpg.landing-big_2x.jpg" },
+  { id:8,  name:"JBL Tune Beam 2", cat:"Audio", price:79.99, old:99.99, stars:4, icon:"🎧", desc:"Des écouteurs sans fil au son signature JBL Pure Bass, avec réduction de bruit active et mode Ambient Aware pour rester attentif à votre environnement. Le boîtier compact offre jusqu'à 48 heures d'autonomie au total, et les appels sont clairs grâce aux micros avec suppression du vent.", img:"https://i.ebayimg.com/images/g/0LsAAeSwBZtpHKhX/s-l1600.png" },
+  { id:9,  name:"Enceinte JBL Flip 7", cat:"Audio", price:139.00, old:159.00, stars:4, icon:"🔊", desc:"L'enceinte Bluetooth nomade la plus vendue : un son puissant et équilibré, un bassin renforcé avec la technologie AI Sound Boost, et une étanchéité totale IP68 (plage, piscine, pluie). Jusqu'à 16 heures de musique et plusieurs enceintes connectables en mode stéréo ou fête.", img:"https://fr.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw6243211a/JBL_FLIP_7_HERO_BLACK_060_x2.png?sw=680&sh=680" },
+  { id:10, name:"Apple Watch SE 3", cat:"Accessoire", price:249.00, old:279.00, stars:5, icon:"⌚", desc:"La montre connectée idéale pour toute la famille : suivi du rythme cardiaque, du sommeil et des entraînements, détection d'accident et d'appel d'urgence, et toutes les notifications de votre iPhone au poignet. Écran Retina jusqu'à 1000 nits, étanche à 50 m et autonomie de 18 heures.", img:"https://www.apple.com/newsroom/images/2025/09/apple-introduces-apple-watch-se-3/tile/Apple-Watch-SE-3-hero-250909-lp.jpg.landing-big_2x.jpg" },
+  { id:11, name:"Samsung Galaxy Tab S11", cat:"Ordinateur", price:829.00, old:null, stars:4, icon:"📲", desc:"Une tablette haut de gamme pour le travail et le divertissement : écran AMOLED 2X de 11 pouces, processeur Dimensity 9400 et S Pen inclus pour dessiner, prendre des notes ou signer des documents. Le mode DeX transforme la tablette en véritable mini-ordinateur dès que vous la connectez à un écran.", img:"https://www.mobiledokan.com/media/samsung-galaxy-tab-s11-moonstone-gray-official-image.webp" },
+  { id:12, name:"Chargeur GaN 65W Anker", cat:"Accessoire", price:44.99, old:54.99, stars:5, icon:"🔌", desc:"Un seul chargeur pour tous vos appareils : grâce à la technologie GaN, il est plus petit qu'un chargeur classique tout en délivrant 65 watts. Il recharge un MacBook, un téléphone et des écouteurs en même temps via ses 2 ports USB-C et 1 port USB-A. Câble USB-C de 1 m inclus.", img:"https://m.media-amazon.com/images/I/51h3N12jqNL.jpg" },
+  { id:13, name:"Logitech MX Master 4", cat:"Accessoire", price:109.99, old:null, stars:5, icon:"🖱️", desc:"La souris sans fil de référence pour travailler confortablement : forme ergonomique sculptée, molette de défilement ultra rapide (1000 lignes par seconde) et molette latérale pour les raccourcis. Elle se connecte à 3 appareils simultanément (PC, Mac, tablette) et tient 70 jours sur une seule charge.", img:"https://resource.logitech.com/content/dam/logitech/en/products/mice/mx-master-4/gallery/mx-master-4-graphite-top-angle-gallery-1.png" },
+  { id:14, name:"PlayStation 5 Slim", cat:"Accessoire", price:499.99, old:null, stars:5, icon:"🎮", desc:"La console nouvelle génération de Sony, désormais plus compacte : graphismes 4K jusqu'à 120 images/seconde, chargement quasi instantané grâce au SSD de 1 To et retour haptique immersif avec la manette DualSense. Elle est livrée avec un lecteur Blu-ray Ultra HD détachable pour vos jeux physiques et films.", img:"https://upload.wikimedia.org/wikipedia/commons/0/08/Playstation_5.jpg", imageCredit:{author:"Ryan Bennett",license:"CC BY-SA 4.0",source:"https://commons.wikimedia.org/wiki/File:Playstation_5.jpg",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/"} },
+];
+
+let storageOK = false;
+let cart = [];
+let paypalEnabled = false;
+let paypalButtonsRendered = false;
+const captureTokens = new Map();
+try {
+  const savedCart = JSON.parse(localStorage.getItem('techshop_cart') || '[]');
+  if (Array.isArray(savedCart)) {
+    cart = savedCart.filter(item =>
+      item && Number.isInteger(item.id) &&
+      products.some(product => product.id === item.id) &&
+      Number.isInteger(item.qty) && item.qty > 0 && item.qty <= 99
+    );
+  }
+  storageOK = true;
+} catch(e) { /* stockage non disponible : le panier fonctionne en mémoire */ }
+let currentFilter = 'all';
+let currentSearch = '';
+
+const fmt = n => n.toFixed(2).replace('.', ',') + ' €';
+
+function render() {
+  currentSearch = document.getElementById('searchInput').value.toLowerCase();
+  const list = products.filter(p =>
+    (currentFilter === 'all' || p.cat === currentFilter) &&
+    (p.name.toLowerCase().includes(currentSearch) || p.desc.toLowerCase().includes(currentSearch))
+  );
+  document.getElementById('produits').innerHTML = list.map(p => `
+    <div class="card">
+      <div class="thumb"><img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.outerHTML='<span class=&quot;fallback&quot;>${p.icon}</span>'"></div>
+      ${p.imageCredit ? `<p class="image-credit">Photo : <a href="${p.imageCredit.source}" target="_blank" rel="noopener noreferrer">${p.imageCredit.author}</a> · Licence <a href="${p.imageCredit.licenseUrl}" target="_blank" rel="noopener noreferrer">${p.imageCredit.license}</a></p>` : ''}
+      <div class="body">
+        <span class="cat">${p.cat}</span>
+        <h3>${p.name}</h3>
+        <p class="desc">${p.desc}</p>
+        <div class="stars">${'★'.repeat(p.stars)}${'☆'.repeat(5-p.stars)} <span style="color:#64748b">(${p.stars}.0)</span></div>
+        <div><span class="price">${fmt(p.price)}</span>${p.old ? `<span class="old-price">${fmt(p.old)}</span>` : ''}</div>
+        <button class="add" onclick="addToCart(${p.id})">Ajouter au panier 🛒</button>
+      </div>
+    </div>`).join('') || '<p style="grid-column:1/-1;text-align:center;color:#64748b">Aucun produit trouvé.</p>';
+}
+
+function filterCat(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function addToCart(id) {
+  const item = cart.find(i => i.id === id);
+  if (item && item.qty >= 99) {
+    showToast('Maximum 99 unités par produit.');
+    return;
+  }
+  item ? item.qty++ : cart.push({ id, qty:1 });
+  saveCart();
+  showToast('✅ Produit ajouté au panier !');
+}
+
+function changeQty(id, d) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  if (d > 0 && item.qty >= 99) {
+    showToast('Maximum 99 unités par produit.');
+    return;
+  }
+  item.qty += d;
+  if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+  saveCart();
+}
+
+function saveCart() {
+  if (storageOK) {
+    try { localStorage.setItem('techshop_cart', JSON.stringify(cart)); }
+    catch(e) { storageOK = false; }
+  }
+  renderCart();
+}
+
+function renderCart() {
+  const totalQty = cart.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('cartCount').textContent = totalQty;
+  const box = document.getElementById('cartItems');
+  if (!cart.length) {
+    box.innerHTML = '<p class="cart-empty">Votre panier est vide.<br>Ajoutez des produits ! 🛒</p>';
+  } else {
+    box.innerHTML = cart.map(i => {
+      const p = products.find(p => p.id === i.id);
+      return `<div class="cart-item">
+        <span class="em">${p.icon}</span>
+        <div class="info"><strong>${p.name}</strong><br><span style="color:#2563eb;font-weight:700">${fmt(p.price)}</span></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button>
+          <span>${i.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${p.id},1)">+</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  const subtotalCents = cart.reduce((sum,item) => {
+    const product = products.find(product => product.id === item.id);
+    return sum + Math.round(product.price * 100) * item.qty;
+  }, 0);
+  const shippingCents = subtotalCents > 0 && subtotalCents < 5000 ? 100 : 0;
+  document.getElementById('cartSubtotal').textContent = fmt(subtotalCents / 100);
+  document.getElementById('shippingCost').textContent = shippingCents ? fmt(shippingCents / 100) : 'Gratuite';
+  document.getElementById('cartTotal').textContent = fmt((subtotalCents + shippingCents) / 100);
+  document.getElementById('paypalButtons').hidden = !cart.length || !paypalEnabled;
+  if (!cart.length) {
+    document.getElementById('paymentStatus').textContent = 'Ajoutez des produits pour commander.';
+  } else if (!paypalEnabled) {
+    document.getElementById('paymentStatus').textContent = 'Paiement PayPal en préparation.';
+  } else {
+    document.getElementById('paymentStatus').textContent = 'Paiement sécurisé avec PayPal.';
+  }
+  if (cart.length && paypalEnabled) renderPayPalButtons();
+}
+
+function openCart() { document.getElementById('cartDrawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
+function closeCart() { document.getElementById('cartDrawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+function renderPayPalButtons() {
+  if (!window.paypal || paypalButtonsRendered || !cart.length) return;
+  const status = document.getElementById('paymentStatus');
+  paypalButtonsRendered = true;
+  window.paypal.Buttons({
+    createOrder: async () => {
+      if (!cart.length) throw new Error('Votre panier est vide.');
+      const response = await fetch('/api/paypal/orders', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({items:cart.map(({id,qty}) => ({id,qty}))})
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Impossible de créer la commande.');
+      captureTokens.set(result.id, result.captureToken);
+      return result.id;
+    },
+    onApprove: async data => {
+      const captureToken = captureTokens.get(data.orderID);
+      if (!captureToken) throw new Error('La vérification de commande a échoué.');
+      const response = await fetch('/api/paypal/orders/capture', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:data.orderID,captureToken})
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Le paiement n’a pas pu être confirmé.');
+      if (result.status !== 'COMPLETED') throw new Error('Le paiement n’est pas terminé.');
+      captureTokens.delete(data.orderID);
+      cart = [];
+      saveCart();
+      status.textContent = 'Paiement confirmé. Merci pour votre commande !';
+    },
+    onError: error => {
+      status.textContent = 'Le paiement a échoué. Vérifiez votre panier et réessayez.';
+      console.error('Erreur PayPal:', error);
+    }
+  }).render('#paypalButtons').catch(error => {
+    paypalButtonsRendered = false;
+    status.textContent = 'PayPal ne peut pas être chargé. Réessayez plus tard.';
+    console.error('Chargement PayPal impossible:', error);
+  });
+}
+
+async function setupPayPal() {
+  const status = document.getElementById('paymentStatus');
+  try {
+    const configResponse = await fetch('/api/paypal/config');
+    if (!configResponse.ok) throw new Error('Configuration PayPal indisponible.');
+    const config = await configResponse.json();
+    if (!config.enabled || !config.clientId) {
+      status.textContent = 'Paiement PayPal en préparation.';
+      return;
+    }
+
+    const sdk = document.createElement('script');
+    sdk.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(config.clientId)}&currency=EUR&intent=capture`;
+    sdk.onload = () => {
+      if (!window.paypal) {
+        status.textContent = 'PayPal ne peut pas être chargé. Réessayez plus tard.';
+        return;
+      }
+      paypalEnabled = true;
+      renderCart();
+    };
+    sdk.onerror = () => {
+      status.textContent = 'PayPal ne peut pas être chargé. Réessayez plus tard.';
+    };
+    document.head.appendChild(sdk);
+  } catch(error) {
+    status.textContent = 'Paiement PayPal en préparation.';
+    console.error('Configuration PayPal indisponible:', error);
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+document.getElementById('searchInput').addEventListener('input', render);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
+
+render();
+renderCart();
+setupPayPal();
+</script>
+</body>
+</html>
