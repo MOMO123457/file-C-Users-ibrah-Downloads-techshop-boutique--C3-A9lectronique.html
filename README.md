@@ -27,9 +27,9 @@ Ne mets jamais `PAYPAL_CLIENT_SECRET` dans `index.html`, dans Git ou dans le cha
 ## Déployer sur Render
 
 1. Envoie le projet sur ton dépôt GitHub.
-2. Dans Render, crée un **Web Service** relié à ce dépôt.
-3. Choisis l’environnement Node, la commande de build `npm install` et la commande de démarrage `npm start`.
-4. Dans **Environment**, ajoute les variables PayPal Sandbox ci-dessus, puis déploie.
+2. Dans Render, choisis **New > Blueprint** et sélectionne ce dépôt.
+3. Render utilise automatiquement `render.yaml` pour créer le service Node.js.
+4. Lors du déploiement, renseigne les valeurs privées `PAYPAL_CLIENT_ID` et `PAYPAL_CLIENT_SECRET`.
 5. Teste le paiement Sandbox avant toute mise en ligne commerciale.
 
 Le mode réel n’est pas activé par défaut. Pour l’activer plus tard, il faut configurer les identifiants **Live** dans les paramètres secrets de Render et définir `PAYPAL_ENV=live`. Avant cela, vérifie les produits, les prix, les informations légales, les retours et les règles de livraison.
